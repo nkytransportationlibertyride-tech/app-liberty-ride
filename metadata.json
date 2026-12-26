@@ -1,0 +1,6 @@
+{
+  "name": "Liberty Ride",
+  "description": "B2B transportation management platform connecting hotels, corporate clients, senior living communities, drivers, and fleet partners across Northern Kentucky and Greater Cincinnati.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

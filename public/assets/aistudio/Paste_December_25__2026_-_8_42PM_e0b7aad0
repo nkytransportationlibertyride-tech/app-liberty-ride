@@ -1,0 +1,1188 @@
+# LIBERTY RIDE — B2B MOBILITY PLATFORM
+## Master Application Design & Development Prompt
+
+### 1. Project mission
+
+Act as a senior SaaS product designer, full-stack developer, database architect, and transportation operations specialist.
+
+Build **Liberty Ride App**, a scalable B2B transportation management platform.
+
+Company: Northern KY Transportation LLC DBA Liberty Ride  
+Public website: https://www.nkylibertyride.com  
+Application URL: https://app.nkylibertyride.com
+
+The public website is already live. Do not rebuild it or modify its deployment.
+
+This application is a separate project that will eventually become the operational and technological backbone of Liberty Ride.
+
+Our long-term ambition is to build the equivalent of an Uber-style mobility network focused on business customers rather than a traditional consumer taxi marketplace.
+
+The platform will connect:
+
+- Hotels and hospitality businesses.
+- Corporate transportation clients.
+- Senior living communities.
+- Travel agencies and tourism partners.
+- Liberty Ride drivers and vehicles.
+- Independent drivers.
+- Third-party transportation companies and fleet owners.
+
+Liberty Ride will operate a hybrid fleet model, combining company-operated vehicles with approved third-party transportation providers.
+
+Liberty Ride will control the commercial relationships, booking system, dispatch operations, customer experience, and technology network.
+
+---
+
+### 2. Technology stack
+
+Use a modern, maintainable, GitHub-ready architecture.
+
+Preferred stack:
+
+- Next.js with App Router.
+- React.
+- TypeScript.
+- Tailwind CSS.
+- Supabase.
+- PostgreSQL.
+- Supabase Auth.
+- Supabase Row Level Security.
+- Vercel deployment.
+- Lucide icons.
+- Reusable UI components.
+
+The application must be responsive and work on desktop, tablet, and mobile devices.
+
+If the current AI Studio environment cannot generate or preview Next.js directly, use React and TypeScript with a clearly separated service layer, and document the steps required to deploy or migrate to Next.js on Vercel.
+
+Do not use proprietary infrastructure that prevents exporting the source code to GitHub.
+
+Use environment variables for configuration and never hardcode secrets.
+
+---
+
+### 3. Design system and brand identity
+
+Create a premium, modern, professional transportation SaaS application.
+
+The visual identity should combine:
+
+- Executive transportation.
+- Modern business software.
+- Fleet management.
+- Mobility technology.
+
+Suggested colors:
+
+- Deep navy: #0B172A
+- Primary blue: #2563EB
+- White: #FFFFFF
+- Light background: #F5F7FA
+- Charcoal: #1F2937
+- Subtle gold accent: #C5A15A
+
+Use a clean, elegant dashboard layout with:
+
+- Collapsible left sidebar.
+- Top navigation bar.
+- Liberty Ride branding.
+- User profile menu.
+- Notification indicator.
+- Search.
+- Status badges.
+- Data tables.
+- KPI cards.
+- Interactive forms.
+- Calendar views.
+- Responsive mobile navigation.
+
+The design should feel like a real enterprise SaaS application, not a taxi booking website.
+
+Avoid excessive gradients, oversized decorative elements, and unnecessary animations.
+
+Use consistent typography, spacing, icons, buttons, and form components across all portals.
+
+---
+
+### 4. Application architecture
+
+Build four distinct application areas within the same platform.
+
+#### A. Operations Dashboard
+
+For Liberty Ride administrators and dispatchers.
+
+#### B. Business Client Portal
+
+For hotels, corporate clients, senior living communities, and travel agencies.
+
+#### C. Driver Portal
+
+For drivers to manage their assigned transportation trips.
+
+#### D. Fleet Partner Portal
+
+For independent transportation companies and vehicle owners working with Liberty Ride.
+
+Each portal must have its own navigation, dashboard, and role-based access.
+
+Users must only access the data and functionality permitted by their roles.
+
+---
+
+### 5. Authentication and user roles
+
+Create a professional authentication experience.
+
+Required screens:
+
+- Sign in.
+- Forgot password.
+- Reset password.
+- Account invitation acceptance.
+- User profile.
+- Account settings.
+- Unauthorized access page.
+
+Use Supabase Auth for production authentication.
+
+Support these roles:
+
+1. Super Administrator
+2. Operations Manager
+3. Dispatcher
+4. Business Account Administrator
+5. Business Booker
+6. Business Viewer
+7. Driver
+8. Fleet Partner Administrator
+
+Platform roles and organization membership roles must be managed separately.
+
+A business user may belong to multiple organizations with different permissions.
+
+A business user must never be able to assign themselves platform administrator privileges.
+
+Do not allow public registration to create privileged accounts.
+
+Driver and fleet partner accounts must require approval by Liberty Ride.
+
+After login, redirect users to the appropriate dashboard based on their authorized role.
+
+---
+
+### 6. Operations Dashboard
+
+This is the central management interface for Liberty Ride.
+
+Create the following sidebar navigation:
+
+- Overview
+- Bookings
+- Dispatch
+- Calendar
+- Drivers
+- Vehicles
+- Fleet Partners
+- Business Clients
+- Partner Applications
+- Pricing
+- Inquiries
+- Reports
+- Team
+- Settings
+
+#### Dashboard overview
+
+Display operational metrics:
+
+- Today's bookings.
+- Upcoming bookings.
+- Unassigned bookings.
+- Active trips.
+- Completed trips.
+- Available drivers.
+- Available vehicles.
+- Pending partner applications.
+
+Include:
+
+- Today's transportation schedule.
+- Recent bookings.
+- Trips requiring dispatch.
+- Driver availability.
+- Vehicle availability.
+- Quick actions.
+
+Quick actions:
+
+- Create booking.
+- Assign driver.
+- Add vehicle.
+- Add driver.
+- Add business client.
+- Review partner application.
+
+Use realistic demo data during initial development, clearly identified as demo data.
+
+All dashboard metrics should be calculated from the underlying data rather than hardcoded independently.
+
+---
+
+### 7. Booking management system
+
+Build a complete booking management interface.
+
+The booking list must support:
+
+- Search.
+- Filtering.
+- Sorting.
+- Pagination.
+- Date range selection.
+- Status filtering.
+- Organization filtering.
+- Booking details.
+- Booking creation.
+- Booking editing according to permissions.
+- Cancellation with a reason.
+
+Each booking must include:
+
+- Unique booking reference.
+- Customer organization.
+- Person requesting the booking.
+- Passenger name.
+- Passenger phone.
+- Passenger email.
+- Service type.
+- Pickup address.
+- Drop-off address.
+- Optional intermediate stops.
+- Pickup date and time.
+- Passenger count.
+- Requested vehicle category.
+- Flight number, when applicable.
+- Special instructions.
+- Quoted price.
+- Assigned driver.
+- Assigned vehicle.
+- Booking status.
+- Creation date.
+- Last update date.
+
+Support service types:
+
+- Airport transfer.
+- Corporate transportation.
+- Hotel guest transportation.
+- Executive transportation.
+- Senior living transportation.
+- Travel and tourism transportation.
+- Long-distance transportation.
+- Group transportation.
+
+The initial platform is focused on non-medical B2B transportation.
+
+Do not build medical billing, insurance claims, or healthcare transportation workflows in the first release.
+
+#### Booking status workflow
+
+Use the following statuses:
+
+- Requested
+- Quoted
+- Confirmed
+- Dispatching
+- Assigned
+- Driver En Route
+- Passenger Onboard
+- Completed
+- Cancelled
+- No Show
+
+Display status badges and a booking activity timeline.
+
+Record status changes with timestamps and the responsible user.
+
+Store timestamps consistently in UTC and display them using the appropriate local timezone, initially America/New_York.
+
+---
+
+### 8. New booking form
+
+Create a multi-section booking form.
+
+Section 1: Business customer
+
+- Organization.
+- Booking contact.
+- Contact information.
+
+Section 2: Passenger information
+
+- Passenger name.
+- Phone.
+- Email.
+- Number of passengers.
+
+Section 3: Trip details
+
+- Service type.
+- Pickup location.
+- Drop-off location.
+- Additional stops.
+- Pickup date.
+- Pickup time.
+- Flight number.
+- Special instructions.
+
+Section 4: Vehicle requirements
+
+- Sedan.
+- SUV.
+- Minivan.
+- Passenger Van.
+- Accessibility requirements, if applicable.
+
+Section 5: Pricing and review
+
+- Estimated price.
+- Final quoted price.
+- Internal notes.
+- Booking summary.
+
+Allow users to save a request and view its confirmation reference.
+
+Validate all required fields.
+
+Business clients can submit transportation requests but cannot assign drivers, change internal operational statuses, or set their own prices.
+
+Only authorized Liberty Ride staff can confirm bookings and assign resources.
+
+---
+
+### 9. Dispatch management
+
+Build a dedicated Dispatch Board.
+
+The first version must support manual dispatch.
+
+Create a visual interface with:
+
+- Unassigned bookings.
+- Assigned bookings.
+- Available drivers.
+- Available vehicles.
+- Active trips.
+- Upcoming trips.
+
+Dispatchers must be able to:
+
+1. Open an unassigned booking.
+2. Review trip requirements.
+3. Select an eligible driver.
+4. Select an eligible vehicle.
+5. Review potential scheduling conflicts.
+6. Confirm the assignment.
+7. Notify the driver when notifications are configured.
+8. Track the assignment status.
+
+Check vehicle capacity, driver approval, vehicle approval, and scheduling conflicts before assignment.
+
+Do not allow the same driver or vehicle to be assigned to overlapping trips.
+
+Use transactional server-side validation for real assignments.
+
+Include a configurable trip duration and operational buffer to support scheduling checks.
+
+Prepare the architecture for future intelligent dispatch.
+
+Future dispatch features may include:
+
+- Automatic driver matching.
+- Geographic proximity.
+- Vehicle availability.
+- Partner selection.
+- Driver acceptance or rejection.
+- Automated offers.
+- AI-assisted dispatch.
+
+Do not implement automatic dispatch in the first release.
+
+---
+
+### 10. Driver management
+
+Create a Drivers module.
+
+Each driver profile should include:
+
+- Driver ID.
+- Full name.
+- Phone.
+- Email.
+- Profile photo.
+- Associated transportation provider.
+- Driver status.
+- License verification status.
+- Background check verification status.
+- Service area.
+- Availability.
+- Assigned trips.
+- Completed trips.
+
+Driver statuses:
+
+- Pending
+- Active
+- On Trip
+- Offline
+- Suspended
+
+Allow authorized staff to:
+
+- Add drivers.
+- Edit driver profiles.
+- Review applications.
+- Approve or suspend drivers.
+- View assigned trips.
+- Manage availability.
+
+Do not expose sensitive driver information to business clients.
+
+Do not store full Social Security numbers or unnecessary sensitive documents.
+
+---
+
+### 11. Vehicle management
+
+Create a Fleet Management module.
+
+Support vehicles owned by Liberty Ride and vehicles supplied by independent partners.
+
+Vehicle categories:
+
+- Sedan
+- SUV
+- Minivan
+- Passenger Van
+
+Vehicle information:
+
+- Vehicle ID.
+- Owner or provider organization.
+- Make.
+- Model.
+- Year.
+- Color.
+- License plate.
+- Passenger capacity.
+- Vehicle category.
+- Vehicle status.
+- Accessibility features.
+- Insurance verification status.
+- Registration verification status.
+- Inspection expiration date.
+- Assigned driver, when applicable.
+
+Vehicle statuses:
+
+- Pending
+- Available
+- On Trip
+- Maintenance
+- Inactive
+
+Provide:
+
+- Vehicle list.
+- Vehicle details.
+- Add vehicle form.
+- Edit vehicle form.
+- Availability indicators.
+- Vehicle assignment history.
+- Maintenance status.
+
+Do not hardcode fleet size.
+
+---
+
+### 12. Business Client Portal
+
+Create a dedicated B2B portal.
+
+Supported organization types:
+
+- Hotel
+- Corporate
+- Senior Living
+- Travel Agency
+- Other Business
+
+Business clients should have access to:
+
+- Dashboard.
+- New transportation request.
+- Upcoming bookings.
+- Booking history.
+- Booking details.
+- Organization profile.
+- Authorized team members, according to permissions.
+- Invoices, when billing is implemented.
+
+Dashboard metrics:
+
+- Upcoming trips.
+- Pending requests.
+- Confirmed bookings.
+- Completed trips.
+
+A hotel should be able to request transportation for a guest without requiring the guest to create an account.
+
+Business clients must only see bookings belonging to their authorized organizations.
+
+They must not see other clients, internal dispatch notes, driver verification records, or partner financial information.
+
+---
+
+### 13. Driver Portal
+
+Create a mobile-first driver interface.
+
+Navigation:
+
+- My Dashboard
+- My Trips
+- Upcoming Trips
+- Trip History
+- Availability
+- Profile
+
+The driver dashboard should display:
+
+- Next assigned trip.
+- Pickup time.
+- Pickup location.
+- Drop-off location.
+- Passenger information required for the assigned trip.
+- Vehicle information.
+- Trip instructions.
+
+Driver actions:
+
+- Accept assignment.
+- Decline assignment with reason.
+- Mark En Route.
+- Mark Passenger Onboard.
+- Mark Trip Completed.
+- Report an issue.
+
+Only allow drivers to access their own assigned trips.
+
+Validate permitted status transitions on the server.
+
+Include a clear navigation link to open the pickup location in a mapping application.
+
+---
+
+### 14. Fleet Partner Portal
+
+Create a portal for approved transportation companies and vehicle owners.
+
+Features:
+
+- Partner dashboard.
+- Company profile.
+- My vehicles.
+- My drivers.
+- Vehicle availability.
+- Assigned transportation requests.
+- Trip history.
+- Application and approval status.
+
+Fleet partners must only access their own organization and resources.
+
+New vehicles and drivers submitted by partners must remain pending until approved by Liberty Ride.
+
+Partner organizations must not be able to approve themselves.
+
+---
+
+### 15. Partner application management
+
+Create an application review workflow for:
+
+- Independent drivers.
+- Vehicle owners.
+- Fleet companies.
+- Transportation providers.
+
+Application information:
+
+- Applicant name.
+- Company name.
+- Email.
+- Phone.
+- Application type.
+- Vehicle category.
+- Service area.
+- Additional information.
+- Submission date.
+- Review status.
+
+Statuses:
+
+- Submitted
+- Under Review
+- Approved
+- Rejected
+
+Provide an administrator review screen.
+
+Approval should create or link the appropriate organization, driver, and vehicle records through a controlled server-side workflow.
+
+Do not automatically approve applications.
+
+---
+
+### 16. Business organization management
+
+Create a Business Clients module.
+
+Organization profile:
+
+- Business name.
+- Organization type.
+- Contact person.
+- Email.
+- Phone.
+- Billing address.
+- Website.
+- Account status.
+- Authorized users.
+- Booking history.
+- Internal notes.
+
+Organization statuses:
+
+- Pending
+- Active
+- Suspended
+- Inactive
+
+Allow Liberty Ride administrators to create organizations, invite authorized users, and manage account access.
+
+Business clients must not be able to grant themselves higher privileges.
+
+---
+
+### 17. Pricing and billing foundation
+
+Create a modular pricing interface.
+
+Prepare for:
+
+- Base fare.
+- Vehicle category pricing.
+- Mileage pricing.
+- Hourly pricing.
+- Airport transfer pricing.
+- Waiting time.
+- Additional stops.
+- Long-distance transportation.
+- Custom corporate contracts.
+- Partner compensation.
+
+Store monetary amounts using integer cents or fixed-precision decimal values.
+
+Default currency: USD.
+
+The initial release should support manual quotes.
+
+Prepare future modules for:
+
+- Invoices.
+- Invoice line items.
+- Payment status.
+- Business billing accounts.
+- Payment processing.
+- Partner payouts.
+
+Do not process real payments in the initial release.
+
+Do not store credit card details.
+
+---
+
+### 18. Supabase database integration
+
+Use Supabase PostgreSQL as the production database.
+
+A core SQL migration may already exist for Liberty Ride.
+
+The previously proposed schema contains these tables:
+
+- profiles
+- organizations
+- organization_members
+- drivers
+- vehicles
+- bookings
+- booking_locations
+- dispatch_offers
+- booking_assignments
+- booking_status_history
+- partner_applications
+- customer_inquiries
+
+Build the application data layer around these entities.
+
+Do not assume the migration has already been executed.
+
+Do not drop, recreate, or destructively modify existing tables.
+
+Create a database integration layer with typed repositories and services.
+
+If additional tables or columns are required, generate separate versioned SQL migrations.
+
+Potential future tables:
+
+- driver_availability
+- vehicle_availability
+- pricing_rules
+- invoices
+- invoice_items
+- notifications
+- audit_logs
+- organization_invitations
+
+Include foreign keys, indexes, validation constraints, and timestamps.
+
+Implement Row Level Security for all exposed application tables.
+
+Security requirements:
+
+- Users can only access authorized organizations.
+- Drivers can only access their own assignments.
+- Fleet partners can only access their own resources.
+- Business clients can only access their own bookings.
+- Platform administrators have controlled operational access.
+- Users cannot elevate their own privileges.
+- Sensitive operations must be validated server-side.
+- Administrative privileges must not be editable through normal profile updates.
+- Never expose the Supabase service role key in client-side code.
+
+Provide SQL migrations and document their execution order.
+
+---
+
+### 19. Demo mode and production mode
+
+The application must be immediately previewable in AI Studio, even if Supabase is not connected yet.
+
+Implement two clearly separated modes.
+
+#### Demo mode
+
+- Seed realistic fictional data.
+- Allow role switching for demonstration.
+- Allow booking creation and manual dispatch.
+- Allow editing demo records.
+- Persist demo changes locally where appropriate.
+- Display a visible Demo Mode indicator.
+- Do not send real emails, SMS, payments, or notifications.
+
+Demo mode must never grant access to production data or production privileges.
+
+#### Production mode
+
+- Supabase authentication.
+- Real database records.
+- Server-side authorization.
+- Row Level Security.
+- Real booking and dispatch workflows.
+- No demo role switching.
+- No fake success messages.
+
+If Supabase is not configured, do not pretend that production authentication or database operations are working.
+
+Use a repository abstraction so the demo data provider can be replaced by Supabase without rewriting the UI.
+
+---
+
+### 20. Notifications and communication
+
+Prepare a notification system for:
+
+- New booking requests.
+- Booking confirmation.
+- Driver assignment.
+- Driver acceptance.
+- Trip status updates.
+- Booking cancellation.
+- Partner application updates.
+
+Initial version:
+
+- In-app notifications.
+- Notification center.
+- Read and unread status.
+
+Future integrations:
+
+- Email.
+- SMS.
+- Vapi voice AI.
+- Automated phone dispatch.
+- Customer booking requests through voice assistants.
+
+Keep integrations modular.
+
+Vapi will eventually allow Liberty Ride to receive phone calls, collect transportation requests, and route them into the booking system.
+
+Do not implement real external messaging without configured credentials.
+
+---
+
+### 21. Calendar and scheduling
+
+Build a transportation calendar.
+
+Views:
+
+- Day.
+- Week.
+- Month.
+
+Display:
+
+- Scheduled bookings.
+- Assigned drivers.
+- Assigned vehicles.
+- Unassigned bookings.
+- Operational conflicts.
+
+Allow authorized dispatchers to open booking details from the calendar.
+
+Use local Eastern Time for the initial Northern Kentucky market.
+
+---
+
+### 22. Reports and analytics
+
+Create an initial reporting dashboard.
+
+Include:
+
+- Bookings by date.
+- Bookings by service type.
+- Bookings by business organization.
+- Completed versus cancelled trips.
+- Vehicle utilization.
+- Driver activity.
+- Quoted transportation revenue.
+
+Use actual data from the selected data provider.
+
+Do not present fictional financial figures as real business results.
+
+Add date range filters.
+
+---
+
+### 23. Application routes
+
+Use a clear route structure.
+
+Public authentication routes:
+
+- /login
+- /forgot-password
+- /reset-password
+- /accept-invitation
+
+Operations routes:
+
+- /ops
+- /ops/bookings
+- /ops/bookings/new
+- /ops/bookings/[id]
+- /ops/dispatch
+- /ops/calendar
+- /ops/drivers
+- /ops/vehicles
+- /ops/partners
+- /ops/organizations
+- /ops/applications
+- /ops/pricing
+- /ops/reports
+- /ops/settings
+
+Business routes:
+
+- /business
+- /business/bookings
+- /business/bookings/new
+- /business/bookings/[id]
+- /business/profile
+
+Driver routes:
+
+- /driver
+- /driver/trips
+- /driver/trips/[id]
+- /driver/availability
+- /driver/profile
+
+Fleet partner routes:
+
+- /fleet
+- /fleet/vehicles
+- /fleet/drivers
+- /fleet/trips
+- /fleet/profile
+
+Use protected layouts and role-based access controls.
+
+---
+
+### 24. Recommended project structure
+
+Organize the source code into reusable modules.
+
+Suggested structure:
+
+app/
+  login/
+  ops/
+  business/
+  driver/
+  fleet/
+  api/
+
+components/
+  ui/
+  layout/
+  dashboard/
+  bookings/
+  dispatch/
+  calendar/
+  forms/
+  vehicles/
+  drivers/
+
+lib/
+  auth/
+  supabase/
+  repositories/
+  services/
+  permissions/
+  validation/
+  demo/
+
+types/
+
+supabase/
+  migrations/
+  seed.sql
+
+public/
+
+.env.example
+
+README.md
+
+Use shared TypeScript types and reusable validation schemas.
+
+Separate business logic from UI components.
+
+Do not put all application logic into a single file.
+
+---
+
+### 25. Domain and deployment
+
+The application will be deployed separately from the public website.
+
+Public website:
+
+https://www.nkylibertyride.com
+
+Application:
+
+https://app.nkylibertyride.com
+
+GitHub repository name:
+
+liberty-ride-app
+
+Vercel project name:
+
+liberty-ride-app
+
+Prepare:
+
+- GitHub-ready source code.
+- Vercel-compatible build configuration.
+- Environment variable example.
+- README documentation.
+- Supabase connection instructions.
+- Custom domain setup instructions.
+- Authentication redirect URL configuration.
+
+Environment variables should include the appropriate public Supabase URL and publishable key.
+
+Any privileged server credentials must remain server-side and must never use a public environment variable prefix.
+
+Do not modify the existing landing page project.
+
+---
+
+### 26. Initial demo data
+
+Create realistic fictional demo records for the Northern Kentucky and Greater Cincinnati market.
+
+Include:
+
+- Liberty Ride internal organization.
+- Three hotel clients.
+- Two corporate clients.
+- One senior living organization.
+- One travel agency.
+- Six drivers.
+- Six vehicles across different categories.
+- Two external fleet partners.
+- Fifteen bookings with different statuses.
+- Several unassigned bookings.
+- Several partner applications.
+
+Use realistic regional destinations such as:
+
+- Cincinnati/Northern Kentucky International Airport (CVG).
+- Florence, Kentucky.
+- Covington, Kentucky.
+- Downtown Cincinnati.
+- Newport, Kentucky.
+- Louisville, Kentucky.
+
+All names, contact information, bookings, and business records must be fictional or clearly identified as demo data.
+
+---
+
+### 27. Development priorities
+
+Build the application incrementally.
+
+#### Phase 1 — Application foundation
+
+- Design system.
+- Authentication interface.
+- Role-based navigation.
+- Operations dashboard.
+- Demo data provider.
+- Booking management.
+- Driver management.
+- Vehicle management.
+- Manual dispatch.
+- Responsive layout.
+
+#### Phase 2 — Supabase integration
+
+- Real authentication.
+- Database connection.
+- Row Level Security.
+- Organization memberships.
+- Persistent bookings.
+- Real assignments.
+- Audit history.
+
+#### Phase 3 — External portals
+
+- Business client portal.
+- Driver portal.
+- Fleet partner portal.
+- Partner application review.
+- Account invitations.
+
+#### Phase 4 — Commercial operations
+
+- Pricing rules.
+- Quotes.
+- Invoicing.
+- Business contracts.
+- Notifications.
+- Reports.
+
+#### Phase 5 — Intelligent mobility network
+
+- Automated dispatch.
+- Driver availability matching.
+- Partner marketplace.
+- Geographic matching.
+- Vapi voice integration.
+- Google Maps integration.
+- Payment processing.
+- Partner compensation.
+
+---
+
+### 28. Immediate implementation requirements
+
+For the first generation, prioritize a fully navigable and functional application prototype.
+
+Build these features first:
+
+1. Login screen with clearly separated demo access.
+2. Operations dashboard.
+3. Booking list and booking details.
+4. Create booking form.
+5. Manual dispatch board.
+6. Driver management.
+7. Vehicle management.
+8. Business organization management.
+9. Business client portal.
+10. Driver portal.
+11. Fleet partner portal.
+
+Every visible button must perform a meaningful action.
+
+Do not create dead links, fake forms, or buttons that do nothing.
+
+If a feature is planned but not implemented, label it clearly as Coming Soon.
+
+Use realistic demo data and interactive workflows.
+
+Make it possible to create a booking as a business client, review it as an operations manager, assign a driver and vehicle, and update the trip status as a driver.
+
+The complete workflow must work in demo mode before connecting production services.
+
+---
+
+### 29. Final deliverables
+
+Generate:
+
+- Complete application source code.
+- Responsive user interfaces.
+- Reusable components.
+- Functional navigation.
+- Typed data models.
+- Demo data and demo workflows.
+- Role-based access architecture.
+- Supabase integration layer.
+- Versioned SQL migration files.
+- Environment variable example.
+- README documentation.
+- GitHub and Vercel deployment instructions.
+- A clear list of implemented features and remaining tasks.
+
+Do not claim that production integrations are working unless they are actually configured and tested.
+
+Do not overwrite existing database structures.
+
+Do not build the public landing page.
+
+Start by implementing the Liberty Ride Operations Dashboard and the complete booking-to-dispatch workflow, while establishing the architecture for all four portals.
+
+**Build Liberty Ride as a scalable B2B mobility operating system, not as a traditional taxi website.**
