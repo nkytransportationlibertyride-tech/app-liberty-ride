@@ -12,10 +12,12 @@ import {
   FileBarChart2,
   GitBranch,
   History,
+  Home,
   LayoutDashboard,
   LogOut,
   Menu,
   MessageSquare,
+  MoreHorizontal,
   Plus,
   Route,
   Search,
@@ -24,6 +26,7 @@ import {
   User,
   UserCheck,
   Users,
+  Wallet,
   X,
 } from 'lucide-react';
 import type {
@@ -34,6 +37,8 @@ import type {
 import { DEMO_ACCOUNTS } from '../../lib/demo/seed';
 import { formatDateTimeET, ROLE_LABELS } from '../../lib/validation/rules';
 import { LibertyBrandMark } from '../ui/Primitives';
+import { OfflineIndicator } from '../ui/OfflineIndicator';
+import { PWAInstallButton } from '../ui/PWAInstallButton';
 
 export interface NavItem {
   id: string;
@@ -80,6 +85,7 @@ export function getPortalNavItems(
       { id: 'upcoming', label: 'Upcoming Trips', icon: CalendarDays },
       { id: 'history', label: 'Trip History', icon: History },
       { id: 'availability', label: 'Availability', icon: Clock },
+      { id: 'earnings', label: 'Earnings', icon: Wallet },
       { id: 'profile', label: 'Profile', icon: User },
     ];
   }
@@ -90,6 +96,55 @@ export function getPortalNavItems(
     { id: 'trips', label: 'Assigned Trips', icon: Route },
     { id: 'history', label: 'Trip History', icon: History },
     { id: 'profile', label: 'Company Profile', icon: Building2 },
+  ];
+}
+
+interface BottomNavItem {
+  id: string;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  badge?: number;
+  accent?: boolean;
+  isMore?: boolean;
+}
+
+function getMobileBottomNavItems(
+  portal: PortalArea,
+  counts: { unassigned?: number }
+): BottomNavItem[] {
+  if (portal === 'ops') {
+    return [
+      { id: 'overview', label: 'Home', icon: Home },
+      { id: 'bookings', label: 'Bookings', icon: Route },
+      { id: 'dispatch', label: 'Dispatch', icon: GitBranch, badge: counts.unassigned || undefined },
+      { id: 'vehicles', label: 'Fleet', icon: Car },
+      { id: '__more__', label: 'More', icon: MoreHorizontal, isMore: true },
+    ];
+  }
+  if (portal === 'business') {
+    return [
+      { id: 'overview', label: 'Home', icon: Home },
+      { id: 'upcoming', label: 'Bookings', icon: Route },
+      { id: 'new-booking', label: 'New', icon: Plus, accent: true },
+      { id: 'history', label: 'History', icon: History },
+      { id: 'profile', label: 'Account', icon: Building2 },
+    ];
+  }
+  if (portal === 'driver') {
+    return [
+      { id: 'overview', label: 'Home', icon: Home },
+      { id: 'trips', label: 'My Trips', icon: Route },
+      { id: 'availability', label: 'Schedule', icon: Clock },
+      { id: 'earnings', label: 'Earnings', icon: Wallet },
+      { id: 'profile', label: 'Profile', icon: User },
+    ];
+  }
+  return [
+    { id: 'overview', label: 'Home', icon: Home },
+    { id: 'vehicles', label: 'Vehicles', icon: Car },
+    { id: 'drivers', label: 'Drivers', icon: UserCheck },
+    { id: 'trips', label: 'Trips', icon: Route },
+    { id: 'profile', label: 'Account', icon: Building2 },
   ];
 }
 
@@ -146,7 +201,13 @@ export function AppShell({
   );
   const unreadCount = visibleNotifs.filter((n) => !n.read).length;
 
-  const activeLabel = navItems.find((i) => i.id === activeView)?.label ?? 'Dashboard';
+  const activeLabel =
+    navItems.find((i) => i.id === activeView)?.label ??
+    (activeView === 'new-booking' ? 'New Booking' : 'Dashboard');
+  const dispatchBadge = navItems.find((i) => i.id === 'dispatch')?.badge;
+  const bottomNavItems = getMobileBottomNavItems(session.portal, {
+    unassigned: dispatchBadge,
+  });
 
   const handleSelectNav = (id: string) => {
     onNavigate(id);
@@ -232,7 +293,13 @@ export function AppShell({
           })}
         </nav>
 
-        <div className="p-3 border-t border-white/10 shrink-0 space-y-2">
+        <div className="p-3 border-t border-white/10 shrink-0 space-y-2 pb-safe">
+          <div className="lg:hidden">
+            <PWAInstallButton
+              variant="compact"
+              className="!bg-white/10 !border-white/15 !text-white hover:!bg-white/15"
+            />
+          </div>
           <button
             type="button"
             onClick={() => setSidebarCollapsed((c) => !c)}
@@ -245,7 +312,7 @@ export function AppShell({
           <button
             type="button"
             onClick={onSignOut}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-md text-xs font-medium text-slate-300 hover:text-white hover:bg-white/8 transition-colors cursor-pointer"
+            className="w-full min-h-[44px] flex items-center justify-center gap-2 px-3 py-2 rounded-md text-xs font-medium text-slate-300 hover:text-white hover:bg-white/8 transition-colors cursor-pointer"
           >
             <LogOut className="w-4 h-4 shrink-0" />
             {!sidebarCollapsed && <span>Sign out</span>}
@@ -255,14 +322,17 @@ export function AppShell({
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Top Bar */}
-        <header className="sticky top-0 z-30 h-16 bg-white border-b border-slate-200 px-4 lg:px-6 flex items-center justify-between gap-4 shrink-0">
-          <div className="flex items-center gap-3 min-w-0">
+        {/* Offline status bar (shown only when offline) */}
+        <OfflineIndicator />
+
+        {/* Top Bar — compact 52px on mobile to respect viewport budget */}
+        <header className="sticky top-0 z-30 h-[52px] lg:h-16 bg-white border-b border-slate-200 px-3 sm:px-4 lg:px-6 flex items-center justify-between gap-2 sm:gap-4 shrink-0 pt-safe">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open navigation menu"
-              className="p-2 rounded-md text-slate-600 hover:bg-slate-100 lg:hidden cursor-pointer"
+              className="flex h-11 w-11 -ml-1.5 items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 lg:hidden cursor-pointer shrink-0"
             >
               <Menu className="w-5 h-5" />
             </button>
@@ -489,11 +559,67 @@ export function AppShell({
           </div>
         )}
 
-        {/* Main Workspace */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
+        {/* Main Workspace — generous bottom clearance on mobile for persistent tab bar */}
+        <main className="flex-1 px-3.5 py-4 sm:p-6 lg:p-8 pb-24 lg:pb-8 max-w-[1440px] w-full mx-auto min-w-0">
           {children}
         </main>
       </div>
+
+      {/* Role-Specific Persistent Mobile Bottom Navigation */}
+      <nav
+        aria-label="Mobile quick navigation"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 pb-safe"
+      >
+        <div className="grid grid-cols-5 h-[60px] max-w-lg mx-auto px-1">
+          {bottomNavItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = item.isMore
+              ? mobileMenuOpen
+              : activeView === item.id ||
+                (item.id === 'vehicles' && session.portal === 'ops' && (activeView === 'drivers' || activeView === 'partners'));
+
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  if (item.isMore) {
+                    setMobileMenuOpen(true);
+                  } else {
+                    handleSelectNav(item.id);
+                  }
+                }}
+                aria-current={isActive && !item.isMore ? 'page' : undefined}
+                className={`relative flex min-h-[44px] flex-col items-center justify-center gap-0.5 px-1 transition-colors cursor-pointer ${
+                  item.accent
+                    ? 'text-[#2563EB]'
+                    : isActive
+                      ? 'text-[#2563EB]'
+                      : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                {item.accent ? (
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#2563EB] text-white shadow-sm">
+                    <Icon className="h-4 w-4" />
+                  </span>
+                ) : (
+                  <span className="relative flex h-6 w-6 items-center justify-center">
+                    <Icon className={`h-5 w-5 ${isActive ? 'stroke-[2.25]' : 'stroke-[1.75]'}`} />
+                    {item.badge !== undefined && item.badge > 0 && (
+                      <span className="absolute -top-1 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-[#2563EB] text-white font-mono text-[9px] font-semibold flex items-center justify-center tabular-nums">
+                        {item.badge > 9 ? '9+' : item.badge}
+                      </span>
+                    )}
+                  </span>
+                )}
+                <span className={`text-[10px] leading-tight truncate max-w-full ${isActive ? 'font-semibold' : 'font-medium'}`}>
+                  {item.label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
 }

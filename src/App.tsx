@@ -62,8 +62,10 @@ import {
 import { BusinessPortal } from './components/portals/BusinessPortal';
 import { DriverPortal } from './components/portals/DriverPortal';
 import { FleetPartnerPortal } from './components/portals/FleetPartnerPortal';
+import { useToast } from './components/ui/ToastAndBoundary';
 
 export default function App() {
+  const { showToast } = useToast();
   const [store, setStore] = useState<LibertyRideStore>(() => loadDemoStore());
   const [session, setSession] = useState<DemoUserSession | null>(() => {
     const params = new URLSearchParams(window.location.search);
@@ -139,6 +141,7 @@ export default function App() {
   ) => {
     const result = createBookingInStore(store, input, session);
     setStore(result.store);
+    showToast(`Booking ${result.booking.reference} saved.`);
     return result.booking;
   };
 
@@ -151,6 +154,9 @@ export default function App() {
     const res = transitionBookingInStore(store, bookingId, nextStatus, session, note, options);
     if (res.ok && res.data) {
       setStore(res.data);
+      showToast(`Status updated to ${nextStatus.replaceAll('_', ' ')}.`);
+    } else if (!res.ok) {
+      showToast(res.error ?? 'Status change blocked.', 'error');
     }
     return res;
   };
@@ -159,6 +165,9 @@ export default function App() {
     const res = assignDispatchInStore(store, bookingId, driverId, vehicleId, session);
     if (res.ok && res.data) {
       setStore(res.data);
+      showToast('Driver & vehicle assigned.');
+    } else if (!res.ok) {
+      showToast(res.error ?? 'Assignment blocked.', 'error');
     }
     return res;
   };
@@ -170,14 +179,17 @@ export default function App() {
 
   const handleSaveDriver = (driver: Driver) => {
     setStore((prev) => addOrUpdateDriver(prev, driver));
+    showToast(`Driver ${driver.fullName} saved.`);
   };
 
   const handleSaveVehicle = (vehicle: Vehicle) => {
     setStore((prev) => addOrUpdateVehicle(prev, vehicle));
+    showToast(`Vehicle ${vehicle.licensePlate} saved.`);
   };
 
   const handleSaveOrg = (org: Organization) => {
     setStore((prev) => addOrUpdateOrganization(prev, org));
+    showToast(`Organization ${org.name} saved.`);
   };
 
   const handleSavePricing = (rule: PricingRule) => {
@@ -210,6 +222,7 @@ export default function App() {
   const handleResetDemo = () => {
     const fresh = resetDemoStore();
     setStore(fresh);
+    showToast('Demo data restored to initial state.', 'info');
   };
 
   const selectedBooking =

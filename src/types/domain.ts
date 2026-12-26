@@ -69,6 +69,7 @@ export type BookingStatus =
   | 'dispatching'
   | 'assigned'
   | 'driver_en_route'
+  | 'arrived_at_pickup'
   | 'passenger_onboard'
   | 'completed'
   | 'cancelled'

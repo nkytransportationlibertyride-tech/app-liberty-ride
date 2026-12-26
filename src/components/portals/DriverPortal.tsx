@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { ExternalLink, MapPin } from 'lucide-react';
+import { useState } from 'react';
+import { Check, Clock, Phone, Wallet } from 'lucide-react';
 import type {
   BookingStatus,
   DemoUserSession,
@@ -7,7 +7,6 @@ import type {
   LibertyRideStore,
 } from '../../types/domain';
 import {
-  buildMapsNavigationUrl,
   formatDateTimeET,
   getVehicleLabel,
 } from '../../lib/validation/rules';
@@ -22,6 +21,25 @@ import {
   buttonSecondaryClass,
   inputClass,
 } from '../ui/Primitives';
+import { MapPreviewCard } from '../ui/MapPreviewCard';
+
+const TRIP_STEPS = [
+  { key: 'assigned', label: 'Assigned' },
+  { key: 'accepted', label: 'Accepted' },
+  { key: 'driver_en_route', label: 'En Route' },
+  { key: 'arrived_at_pickup', label: 'Arrived' },
+  { key: 'passenger_onboard', label: 'Onboard' },
+  { key: 'completed', label: 'Done' },
+] as const;
+
+function getStepIndex(status: BookingStatus, isAccepted: boolean): number {
+  if (status === 'completed') return 5;
+  if (status === 'passenger_onboard') return 4;
+  if (status === 'arrived_at_pickup') return 3;
+  if (status === 'driver_en_route') return 2;
+  if (status === 'assigned' && isAccepted) return 1;
+  return 0;
+}
 
 export function DriverPortal({
   activeView,
@@ -71,12 +89,13 @@ export function DriverPortal({
       (a) => a.bookingId === b.id && a.driverId === driverId && a.isActive
     );
     const isAccepted = Boolean(activeAssignment?.acceptedAt);
+    const stepIdx = getStepIndex(b.status, isAccepted);
 
     return (
-      <div
+      <article
         key={b.id}
-        className={`bg-white border border-slate-200 rounded-lg p-5 space-y-4 ${
-          prominent ? 'ring-1 ring-[#2563EB]/20' : ''
+        className={`bg-white border border-slate-200 rounded-xl p-4 sm:p-5 space-y-4 ${
+          prominent ? 'ring-1 ring-[#2563EB]/25' : ''
         }`}
       >
         <div className="flex flex-wrap items-start justify-between gap-2">
@@ -90,35 +109,75 @@ export function DriverPortal({
           <BookingStatusBadge status={b.status} />
         </div>
 
-        <div className="space-y-2.5 text-sm border-t border-slate-100 pt-3">
-          <div className="flex items-start gap-2.5">
-            <MapPin className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" />
-            <div className="min-w-0">
-              <p className="text-[11px] text-slate-500">Pickup</p>
-              <p className="font-medium text-[#0B172A]">{b.pickupAddress}</p>
-              <a
-                href={buildMapsNavigationUrl(b.pickupAddress)}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#2563EB] hover:underline mt-0.5"
-              >
-                Navigate to pickup <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-            </div>
-          </div>
-          <div className="flex items-start gap-2.5">
-            <MapPin className="w-4 h-4 text-[#C5A15A] shrink-0 mt-0.5" />
-            <div className="min-w-0">
-              <p className="text-[11px] text-slate-500">Drop-off</p>
-              <p className="font-medium text-[#0B172A]">{b.dropoffAddress}</p>
-            </div>
+        {/* Visual Trip Execution Stepper */}
+        <div className="pb-1" aria-label="Trip progress">
+          <div className="grid grid-cols-6 gap-0.5">
+            {TRIP_STEPS.map((st, idx) => {
+              const done = idx < stepIdx || b.status === 'completed';
+              const active = idx === stepIdx && b.status !== 'completed';
+              return (
+                <div key={st.key} className="flex-1 flex flex-col items-center gap-1 min-w-0">
+                  <div className="w-full flex items-center">
+                    <div
+                      className={`h-1 flex-1 ${
+                        idx === 0 ? 'bg-transparent' : idx <= stepIdx ? 'bg-[#2563EB]' : 'bg-slate-200'
+                      }`}
+                    />
+                    <span
+                      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-mono font-semibold ${
+                        done
+                          ? 'bg-emerald-600 text-white'
+                          : active
+                            ? 'bg-[#2563EB] text-white'
+                            : 'bg-slate-200 text-slate-500'
+                      }`}
+                    >
+                      {done ? <Check className="h-3 w-3" /> : idx + 1}
+                    </span>
+                    <div
+                      className={`h-1 flex-1 ${
+                        idx === TRIP_STEPS.length - 1
+                          ? 'bg-transparent'
+                          : idx < stepIdx
+                            ? 'bg-[#2563EB]'
+                            : 'bg-slate-200'
+                      }`}
+                    />
+                  </div>
+                  <span
+                    className={`text-[10px] truncate max-w-full ${
+                      active
+                        ? 'font-semibold text-[#2563EB]'
+                        : done
+                          ? 'font-medium text-emerald-700'
+                          : 'text-slate-500'
+                    }`}
+                  >
+                    {st.label}
+                  </span>
+                </div>
+              );
+            })}
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-md p-3">
-          <div>
+        {/* Modular Route Preview & Google Maps Navigation Link */}
+        <MapPreviewCard
+          pickupAddress={b.pickupAddress}
+          dropoffAddress={b.dropoffAddress}
+          compact
+        />
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg p-3">
+          <div className="flex items-center justify-between sm:block">
             <span className="text-slate-500 block">Passenger phone</span>
-            <span className="font-mono font-medium text-[#0B172A]">{b.passengerPhone}</span>
+            <a
+              href={`tel:${b.passengerPhone.replace(/[^\d+]/g, '')}`}
+              className="inline-flex items-center gap-1.5 font-mono font-medium text-[#2563EB] hover:underline mt-0.5"
+            >
+              <Phone className="h-3.5 w-3.5" />
+              {b.passengerPhone}
+            </a>
           </div>
           <div>
             <span className="text-slate-500 block">Assigned vehicle</span>
@@ -127,15 +186,15 @@ export function DriverPortal({
             </span>
           </div>
           {b.specialInstructions && (
-            <div className="sm:col-span-2 pt-1.5 border-t border-slate-200">
+            <div className="sm:col-span-2 pt-2 border-t border-slate-200">
               <span className="text-slate-500 block">Trip instructions</span>
               <span className="text-[#1F2937]">{b.specialInstructions}</span>
             </div>
           )}
         </div>
 
-        {/* Driver Status Execution Buttons (mobile-first large targets) */}
-        <div className="flex flex-wrap gap-2 pt-1">
+        {/* Large Mobile-First Trip Progression Buttons */}
+        <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2 pt-1">
           {b.status === 'assigned' && !isAccepted && (
             <>
               <button
@@ -144,7 +203,7 @@ export function DriverPortal({
                   onAccept(b.id);
                   setActionMsg(`Accepted assignment ${b.reference}.`);
                 }}
-                className={`${buttonPrimaryClass} min-h-[44px] flex-1 sm:flex-none`}
+                className={`${buttonPrimaryClass} flex-1 sm:flex-none`}
               >
                 Accept assignment
               </button>
@@ -154,7 +213,7 @@ export function DriverPortal({
                   setDeclineBookingId(b.id);
                   setDeclineReason('');
                 }}
-                className={`${buttonDangerClass} min-h-[44px]`}
+                className={buttonDangerClass}
               >
                 Decline
               </button>
@@ -167,7 +226,7 @@ export function DriverPortal({
                 const res = onTransitionStatus(b.id, 'driver_en_route', 'Driver marked En Route to pickup.');
                 if (res.ok) setActionMsg(`${b.reference} marked Driver En Route.`);
               }}
-              className={`${buttonPrimaryClass} min-h-[44px] flex-1 sm:flex-none`}
+              className={`${buttonPrimaryClass} flex-1 sm:flex-none`}
             >
               Mark En Route
             </button>
@@ -176,12 +235,24 @@ export function DriverPortal({
             <button
               type="button"
               onClick={() => {
+                const res = onTransitionStatus(b.id, 'arrived_at_pickup', 'Driver arrived at pickup location.');
+                if (res.ok) setActionMsg(`${b.reference} marked Arrived at Pickup.`);
+              }}
+              className={`${buttonPrimaryClass} flex-1 sm:flex-none`}
+            >
+              Arrived at Pickup
+            </button>
+          )}
+          {b.status === 'arrived_at_pickup' && (
+            <button
+              type="button"
+              onClick={() => {
                 const res = onTransitionStatus(b.id, 'passenger_onboard', 'Passenger onboard.');
                 if (res.ok) setActionMsg(`${b.reference} marked Passenger Onboard.`);
               }}
-              className={`${buttonPrimaryClass} min-h-[44px] flex-1 sm:flex-none`}
+              className={`${buttonPrimaryClass} flex-1 sm:flex-none`}
             >
-              Mark Passenger Onboard
+              Passenger Onboard
             </button>
           )}
           {b.status === 'passenger_onboard' && (
@@ -191,9 +262,9 @@ export function DriverPortal({
                 const res = onTransitionStatus(b.id, 'completed', 'Trip completed safely.');
                 if (res.ok) setActionMsg(`${b.reference} marked Completed.`);
               }}
-              className={`${buttonPrimaryClass} min-h-[44px] flex-1 sm:flex-none bg-emerald-700 hover:bg-emerald-800`}
+              className={`${buttonPrimaryClass} flex-1 sm:flex-none bg-emerald-700 hover:bg-emerald-800`}
             >
-              Mark Trip Completed
+              Complete Trip
             </button>
           )}
           {!['completed', 'cancelled', 'no_show'].includes(b.status) && (
@@ -203,29 +274,66 @@ export function DriverPortal({
                 setIssueBookingId(b.id);
                 setIssueText(b.driverIssueReport ?? '');
               }}
-              className={`${buttonSecondaryClass} min-h-[44px]`}
+              className={buttonSecondaryClass}
             >
               Report issue
             </button>
           )}
         </div>
-      </div>
+      </article>
     );
   };
+
+  if (activeView === 'earnings') {
+    return (
+      <div className="space-y-5 max-w-2xl">
+        <PageHeader
+          title="Earnings & Payouts"
+          description="Transparent driver payout tracking and settlement statements."
+        />
+        <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+          <div className="flex items-start gap-3">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#0B172A] text-[#C5A15A]">
+              <Wallet className="h-5 w-5" />
+            </div>
+            <div>
+              <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-amber-800">
+                <Clock className="h-3.5 w-3.5" />
+                Coming Soon · Phase 4
+              </p>
+              <h2 className="mt-1 text-base font-semibold text-[#0B172A]">
+                Driver payouts are not yet live in this workspace
+              </h2>
+              <p className="mt-1 text-sm text-slate-600 leading-relaxed">
+                Automated trip settlements, weekly statements, and Stripe Connect disbursements are planned for Phase 4. No payout amounts are fabricated here.
+              </p>
+            </div>
+          </div>
+
+          <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 flex items-center justify-between text-sm">
+            <span className="text-slate-600">Completed trips on file</span>
+            <span className="font-mono font-semibold tabular-nums text-[#0B172A]">
+              {driver?.completedTripsCount ?? history.length}
+            </span>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (activeView === 'availability' && driver) {
     return (
       <div className="space-y-5 max-w-2xl">
         <PageHeader title="Availability" description="Set your current shift status for dispatchers." />
-        <div className="bg-white border border-slate-200 rounded-lg p-6 space-y-4">
-          <div className="flex items-center justify-between">
+        <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 space-y-4">
+          <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-sm font-semibold text-[#0B172A]">Current Status</p>
               <p className="text-xs text-slate-500 mt-0.5">{driver.availabilityNotes}</p>
             </div>
             <DriverStatusBadge status={driver.status} />
           </div>
-          <div className="flex flex-wrap gap-2 pt-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
             <button
               type="button"
               onClick={() =>
@@ -236,7 +344,7 @@ export function DriverPortal({
                   updatedAt: new Date().toISOString(),
                 })
               }
-              className={`${buttonPrimaryClass} min-h-[44px]`}
+              className={buttonPrimaryClass}
             >
               Available for dispatch
             </button>
@@ -250,7 +358,7 @@ export function DriverPortal({
                   updatedAt: new Date().toISOString(),
                 })
               }
-              className={`${buttonSecondaryClass} min-h-[44px]`}
+              className={buttonSecondaryClass}
             >
               Go offline
             </button>
@@ -264,7 +372,7 @@ export function DriverPortal({
     return (
       <div className="space-y-5 max-w-2xl">
         <PageHeader title="Driver Profile" description="Your active Liberty Ride driver record." />
-        <div className="bg-white border border-slate-200 rounded-lg p-6">
+        <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6">
           <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
             <div>
               <dt className="text-xs text-slate-500">Full Name</dt>
@@ -312,21 +420,21 @@ export function DriverPortal({
   }
 
   return (
-    <div className="space-y-6 max-w-3xl">
+    <div className="space-y-5 max-w-3xl">
       <PageHeader
         title={activeView === 'overview' ? 'My Dashboard' : activeView === 'upcoming' ? 'Upcoming Trips' : 'My Trips'}
-        description={`Signed in as ${driver?.fullName ?? session.fullName} · Showing only trips assigned to you.`}
+        description={`Signed in as ${driver?.fullName ?? session.fullName} · Assigned trips only.`}
         actions={driver ? <DriverStatusBadge status={driver.status} /> : undefined}
       />
 
       {actionMsg && (
-        <div className="px-4 py-3 text-xs font-medium bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-md">
+        <div role="status" className="px-4 py-3 text-xs font-medium bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg">
           {actionMsg}
         </div>
       )}
 
       {activeOrUpcoming.length === 0 ? (
-        <div className="bg-white border border-slate-200 rounded-lg p-8 text-center">
+        <div className="bg-white border border-slate-200 rounded-xl p-8 text-center">
           <p className="text-sm font-semibold text-[#0B172A]">No active assigned trips</p>
           <p className="mt-1 text-xs text-slate-500">
             New manual dispatch assignments from Liberty Ride operations will appear here.
@@ -364,7 +472,7 @@ export function DriverPortal({
           <Field label="Reason for declining" required>
             <textarea rows={3} required value={declineReason} onChange={(e) => setDeclineReason(e.target.value)} placeholder="e.g. Shift conflict or vehicle inspection needed" className={inputClass} />
           </Field>
-          <div className="flex justify-end gap-2">
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
             <button type="button" onClick={() => setDeclineBookingId(null)} className={buttonSecondaryClass}>Cancel</button>
             <button type="submit" className={buttonDangerClass}>Decline &amp; return to dispatch</button>
           </div>
@@ -385,7 +493,7 @@ export function DriverPortal({
           <Field label="Issue details" required>
             <textarea rows={3} required value={issueText} onChange={(e) => setIssueText(e.target.value)} placeholder="Describe traffic delay, flight change, or passenger note..." className={inputClass} />
           </Field>
-          <div className="flex justify-end gap-2">
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
             <button type="button" onClick={() => setIssueBookingId(null)} className={buttonSecondaryClass}>Cancel</button>
             <button type="submit" className={buttonPrimaryClass}>Send to dispatch</button>
           </div>

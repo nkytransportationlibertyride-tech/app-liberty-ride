@@ -161,10 +161,38 @@ test('dispatch assignment rejects insufficient capacity, unverified driver, and 
 test('booking status transitions respect portal permissions', () => {
   assert.equal(canTransitionBookingStatus('requested', 'confirmed', 'ops'), true);
   assert.equal(canTransitionBookingStatus('assigned', 'driver_en_route', 'driver'), true);
-  assert.equal(canTransitionBookingStatus('driver_en_route', 'passenger_onboard', 'driver'), true);
+  assert.equal(canTransitionBookingStatus('driver_en_route', 'arrived_at_pickup', 'driver'), true);
+  assert.equal(canTransitionBookingStatus('arrived_at_pickup', 'passenger_onboard', 'driver'), true);
+  assert.equal(canTransitionBookingStatus('driver_en_route', 'passenger_onboard', 'driver'), false);
   assert.equal(canTransitionBookingStatus('passenger_onboard', 'completed', 'driver'), true);
+  assert.equal(canTransitionBookingStatus('driver_en_route', 'arrived_at_pickup', 'ops'), true);
+  assert.equal(canTransitionBookingStatus('confirmed', 'arrived_at_pickup', 'ops'), false);
+  assert.equal(canTransitionBookingStatus('requested', 'arrived_at_pickup', 'driver'), false);
   assert.equal(canTransitionBookingStatus('requested', 'completed', 'driver'), false);
   assert.equal(canTransitionBookingStatus('requested', 'assigned', 'business'), false);
+});
+
+test('arrived_at_pickup blocks overlapping driver and vehicle assignments', () => {
+  const arrivedBooking: Booking = {
+    ...baseBooking,
+    id: 'bk-arrived',
+    reference: 'LR-2026-1009',
+    pickupAtUtc: '2026-12-26T15:30:00Z',
+    status: 'arrived_at_pickup',
+    assignedDriverId: 'drv-1',
+    assignedVehicleId: 'veh-1',
+  };
+  const check = evaluateDispatchAssignment({
+    booking: baseBooking,
+    driver: baseDriver,
+    vehicle: baseVehicle,
+    existingBookings: [arrivedBooking],
+    bufferMinutes: 30,
+    defaultDurationMinutes: 60,
+  });
+  assert.equal(check.eligible, false);
+  assert.ok(check.reasons.some((r) => r.includes('Driver scheduling conflict')));
+  assert.ok(check.reasons.some((r) => r.includes('Vehicle scheduling conflict')));
 });
 
 test('RBAC separates platform ops, business, driver, and fleet partner roles', () => {

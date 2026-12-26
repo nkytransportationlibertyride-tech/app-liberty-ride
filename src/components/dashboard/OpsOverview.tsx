@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  AlertTriangle,
   Building2,
   Car,
   ClipboardCheck,
@@ -77,7 +78,7 @@ export function OpsOverview({
         title="Operations Overview"
         description={`Northern Kentucky & Greater Cincinnati dispatch hub · All metrics calculated live in ${tz}`}
         actions={
-          <>
+          <div className="hidden sm:flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => onNavigate('dispatch')}
@@ -94,12 +95,37 @@ export function OpsOverview({
               <Plus className="w-4 h-4" />
               <span>Create booking</span>
             </button>
-          </>
+          </div>
         }
       />
 
-      {/* Quick Actions Strip */}
-      <div className="flex flex-wrap gap-2">
+      {/* Urgent Unassigned Dispatch Banner */}
+      {metrics.unassignedBookings > 0 && (
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50/90 px-4 py-3">
+          <div className="flex items-start gap-2.5 min-w-0">
+            <AlertTriangle className="h-4 w-4 shrink-0 text-amber-700 mt-0.5" />
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-amber-950">
+                {metrics.unassignedBookings} unassigned{' '}
+                {metrics.unassignedBookings === 1 ? 'booking needs' : 'bookings need'} dispatch
+              </p>
+              <p className="text-xs text-amber-900/80">
+                Review capacity, compliance, and buffer checks before confirming driver assignments.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate('dispatch')}
+            className="inline-flex min-h-[40px] shrink-0 items-center justify-center rounded-lg bg-amber-900 px-3.5 text-xs font-semibold text-white hover:bg-amber-950 transition-colors cursor-pointer"
+          >
+            Assign now
+          </button>
+        </div>
+      )}
+
+      {/* Quick Actions Strip — horizontally scrollable on narrow phones */}
+      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
         {[
           { label: 'Assign driver', icon: GitBranch, target: 'dispatch' },
           { label: 'Add vehicle', icon: Car, target: 'vehicles' },
@@ -113,7 +139,7 @@ export function OpsOverview({
               key={action.label}
               type="button"
               onClick={() => onNavigate(action.target)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#0B172A] bg-white border border-slate-200 rounded-md hover:border-[#2563EB] hover:text-[#2563EB] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex min-h-[40px] items-center gap-1.5 px-3.5 text-xs font-medium text-[#0B172A] bg-white border border-slate-200 rounded-lg hover:border-[#2563EB] hover:text-[#2563EB] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Icon className="w-3.5 h-3.5" />
               <span>{action.label}</span>
@@ -123,7 +149,7 @@ export function OpsOverview({
       </div>
 
       {/* 8 Live Computed KPI Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-4">
         <MetricCard
           label="Today's bookings"
           value={metrics.todaysBookings}
@@ -139,7 +165,7 @@ export function OpsOverview({
         <MetricCard
           label="Unassigned bookings"
           value={metrics.unassignedBookings}
-          hint="Requiring manual dispatch"
+          hint="Needs dispatch"
           onClick={() => onNavigate('dispatch')}
         />
         <MetricCard
@@ -364,7 +390,35 @@ export function OpsOverview({
             View all bookings
           </button>
         </div>
-        <div className="overflow-x-auto">
+        {/* Mobile stacked list */}
+        <div className="md:hidden divide-y divide-slate-100">
+          {recentBookings.map((b) => (
+            <button
+              key={b.id}
+              type="button"
+              onClick={() => onSelectBooking(b.id)}
+              className="w-full text-left px-4 py-3.5 hover:bg-slate-50 transition-colors cursor-pointer space-y-1.5"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-xs font-semibold text-[#2563EB]">{b.reference}</span>
+                <BookingStatusBadge status={b.status} />
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-sm font-medium text-[#0B172A] truncate">{b.passengerName}</p>
+                <span className="font-mono text-xs tabular-nums font-semibold text-[#0B172A] shrink-0">
+                  {formatCurrencyCents(b.quotedPriceCents ?? b.estimatedPriceCents)}
+                </span>
+              </div>
+              <p className="text-xs text-slate-500 truncate">
+                {getOrgName(store.organizations, b.organizationId)} ·{' '}
+                {b.assignedVehicleId ? getVehicleLabel(store.vehicles, b.assignedVehicleId) : 'Unassigned'}
+              </p>
+            </button>
+          ))}
+        </div>
+
+        {/* Desktop table */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-600">

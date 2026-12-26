@@ -44,6 +44,7 @@ import {
   buttonSecondaryClass,
   inputClass,
 } from '../ui/Primitives';
+import { PWAInstallButton } from '../ui/PWAInstallButton';
 
 /* ============================================================
    Organizations / Business Clients / Fleet Partners
@@ -988,6 +989,8 @@ export function SettingsModule({
           {saved && <span className="text-xs font-medium text-emerald-700">Settings saved locally.</span>}
         </div>
       </form>
+
+      <PWAInstallButton variant="card" />
 
       <div className="bg-white border border-slate-200 rounded-lg p-6 space-y-3">
         <h2 className="text-sm font-semibold text-[#0B172A]">Data Provider &amp; Supabase Status</h2>

@@ -186,13 +186,13 @@ export function VehiclesModule({
         </div>
       )}
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
         {['all', 'sedan', 'suv', 'minivan', 'passenger_van'].map((c) => (
           <button
             key={c}
             type="button"
             onClick={() => setCategoryFilter(c)}
-            className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-colors cursor-pointer ${
+            className={`min-h-[38px] px-3.5 text-xs font-medium rounded-full border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               categoryFilter === c
                 ? 'bg-[#0B172A] text-white border-[#0B172A]'
                 : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
@@ -203,7 +203,68 @@ export function VehiclesModule({
         ))}
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
+      {/* Mobile stacked vehicle cards */}
+      <div className="md:hidden space-y-3">
+        {visible.map((v) => (
+          <article key={v.id} className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-[#0B172A]">
+                  {v.year} {v.make} {v.model}
+                </p>
+                <p className="text-xs text-slate-500 font-mono">
+                  {v.vehicleCode} · {v.licensePlate} · {v.capacity} pax
+                </p>
+              </div>
+              <VehicleStatusBadge status={v.status} />
+            </div>
+            <div className="text-xs text-slate-600 space-y-1">
+              <p className="truncate">
+                {VEHICLE_CATEGORY_LABELS[v.category]} · {getOrgName(organizations, v.organizationId)}
+              </p>
+              <p className="text-slate-500">
+                Driver: {getDriverName(drivers, v.defaultDriverId)}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-100 text-[11px]">
+              <span className="text-slate-500">Ins:</span>
+              <VerificationBadge status={v.insuranceVerification} />
+              <span className="ml-auto font-mono tabular-nums text-slate-500">
+                Insp. {v.inspectionExpiresAt}
+              </span>
+            </div>
+            <div className="flex gap-2">
+              {canApprove && v.status === 'pending' && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    onSaveVehicle({
+                      ...v,
+                      status: 'available',
+                      insuranceVerification: 'verified',
+                      registrationVerification: 'verified',
+                      updatedAt: new Date().toISOString(),
+                    })
+                  }
+                  className={`${buttonPrimaryClass} flex-1 text-xs bg-emerald-700 hover:bg-emerald-800`}
+                >
+                  Approve
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => openEdit(v)}
+                className={`${buttonSecondaryClass} flex-1 text-xs`}
+              >
+                Edit
+              </button>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      {/* Desktop vehicle table */}
+      <div className="hidden md:block bg-white border border-slate-200 rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>

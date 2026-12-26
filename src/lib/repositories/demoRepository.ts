@@ -213,7 +213,11 @@ export function transitionBookingInStore(
   let updatedDrivers = store.drivers;
   let updatedVehicles = store.vehicles;
   if (existing.assignedDriverId) {
-    if (nextStatus === 'driver_en_route' || nextStatus === 'passenger_onboard') {
+    if (
+      nextStatus === 'driver_en_route' ||
+      nextStatus === 'arrived_at_pickup' ||
+      nextStatus === 'passenger_onboard'
+    ) {
       updatedDrivers = store.drivers.map((d) =>
         d.id === existing.assignedDriverId ? { ...d, status: 'on_trip', isAvailable: false, updatedAt: now } : d
       );
@@ -232,7 +236,11 @@ export function transitionBookingInStore(
     }
   }
   if (existing.assignedVehicleId) {
-    if (nextStatus === 'driver_en_route' || nextStatus === 'passenger_onboard') {
+    if (
+      nextStatus === 'driver_en_route' ||
+      nextStatus === 'arrived_at_pickup' ||
+      nextStatus === 'passenger_onboard'
+    ) {
       updatedVehicles = store.vehicles.map((v) =>
         v.id === existing.assignedVehicleId ? { ...v, status: 'on_trip', updatedAt: now } : v
       );

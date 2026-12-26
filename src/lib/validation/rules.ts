@@ -48,6 +48,7 @@ export const BOOKING_STATUS_LABELS: Record<BookingStatus, string> = {
   dispatching: 'Dispatching',
   assigned: 'Assigned',
   driver_en_route: 'Driver En Route',
+  arrived_at_pickup: 'Arrived at Pickup',
   passenger_onboard: 'Passenger Onboard',
   completed: 'Completed',
   cancelled: 'Cancelled',
@@ -83,6 +84,7 @@ export const ROLE_LABELS: Record<ActiveUserRole, string> = {
 
 export const ACTIVE_TRIP_STATUSES: BookingStatus[] = [
   'driver_en_route',
+  'arrived_at_pickup',
   'passenger_onboard',
 ];
 
@@ -96,6 +98,7 @@ export const UNASSIGNED_ELIGIBLE_STATUSES: BookingStatus[] = [
 export const BLOCKING_SCHEDULE_STATUSES: BookingStatus[] = [
   'assigned',
   'driver_en_route',
+  'arrived_at_pickup',
   'passenger_onboard',
 ];
 
@@ -105,7 +108,8 @@ const OPS_ALLOWED_TRANSITIONS: Record<BookingStatus, BookingStatus[]> = {
   confirmed: ['dispatching', 'assigned', 'cancelled', 'no_show'],
   dispatching: ['assigned', 'confirmed', 'cancelled'],
   assigned: ['dispatching', 'driver_en_route', 'cancelled', 'no_show'],
-  driver_en_route: ['passenger_onboard', 'cancelled', 'no_show'],
+  driver_en_route: ['arrived_at_pickup', 'passenger_onboard', 'cancelled', 'no_show'],
+  arrived_at_pickup: ['passenger_onboard', 'cancelled', 'no_show'],
   passenger_onboard: ['completed', 'cancelled'],
   completed: [],
   cancelled: ['requested'],
@@ -118,7 +122,8 @@ const DRIVER_ALLOWED_TRANSITIONS: Record<BookingStatus, BookingStatus[]> = {
   confirmed: [],
   dispatching: [],
   assigned: ['driver_en_route'],
-  driver_en_route: ['passenger_onboard'],
+  driver_en_route: ['arrived_at_pickup'],
+  arrived_at_pickup: ['passenger_onboard'],
   passenger_onboard: ['completed'],
   completed: [],
   cancelled: [],
@@ -440,9 +445,14 @@ export function computeBusinessMetrics(
       ['requested', 'quoted'].includes(b.status)
     ).length,
     confirmedBookings: orgBookings.filter((b) =>
-      ['confirmed', 'dispatching', 'assigned', 'driver_en_route', 'passenger_onboard'].includes(
-        b.status
-      )
+      [
+        'confirmed',
+        'dispatching',
+        'assigned',
+        'driver_en_route',
+        'arrived_at_pickup',
+        'passenger_onboard',
+      ].includes(b.status)
     ).length,
     completedTrips: orgBookings.filter((b) => b.status === 'completed').length,
     totalTrips: orgBookings.length,

@@ -19,27 +19,34 @@ src/
     validation/rules.test.ts       # Fast node:test unit suite
     permissions/rbac.ts            # Separate platform vs organization role guards
     demo/seed.ts                   # Northern KY / Greater Cincinnati fictional demo dataset
+    pwa/usePWAInstall.ts           # Install prompt + online/offline state hooks
+    i18n/messages.ts               # Centralized en-US dictionary (ready for fr/ar RTL)
     repositories/demoRepository.ts # localStorage-backed Demo Mode persistence
     repositories/supabaseRepository.ts # Production adapter boundary
     supabase/client.ts             # Environment detection (demo vs production)
   components/
-    ui/Primitives.tsx              # Liberty Ride brand mark, status badges, modal, inputs
-    layout/AppShell.tsx            # Collapsible navy sidebar, topbar, notifications, role switcher
+    ui/Primitives.tsx              # Brand mark, status badges, bottom-sheet modal, confirm dialog, skeletons
+    ui/PWAInstallButton.tsx        # Native install button + iOS Safari Home Screen guide
+    ui/OfflineIndicator.tsx        # Subtle offline connectivity banner
+    ui/ToastAndBoundary.tsx        # Toast notifications + React ErrorBoundary
+    ui/MapPreviewCard.tsx          # Modular route preview + Google Maps Start Navigation link
+    layout/AppShell.tsx            # Expandable desktop sidebar + role-specific mobile bottom nav
     auth/AuthScreens.tsx           # Sign in, forgot, reset, invite acceptance, unauthorized
-    bookings/                      # 5-section BookingForm, BookingsListView, BookingDetailModal
-    dispatch/DispatchBoard.tsx     # Manual dispatch workbench with buffer conflict checks
+    bookings/                      # 5-step Booking Wizard (draft save), mobile cards + desktop table
+    dispatch/DispatchBoard.tsx     # Mobile segmented tabs + manual dispatch workbench
     calendar/TransportationCalendar.tsx # Day / Week / Month ET calendar
-    drivers/DriversModule.tsx      # Driver management + compliance approval workflow
-    vehicles/VehiclesModule.tsx    # Hybrid fleet inventory + partner pending guardrail
-    dashboard/OpsOverview.tsx      # Live-computed Operations Overview
+    drivers/DriversModule.tsx      # Mobile cards + desktop table, compliance approval workflow
+    vehicles/VehiclesModule.tsx    # Mobile cards + desktop table, hybrid fleet inventory
+    dashboard/OpsOverview.tsx      # Urgent unassigned banner, live KPIs, mobile/desktop lists
     dashboard/OpsAdminModules.tsx  # Clients, Partners, Applications, Pricing, Inquiries, Reports, Team, Settings
     portals/BusinessPortal.tsx     # Hotel / Corporate / Senior Living / Agency portal
-    portals/DriverPortal.tsx       # Mobile-first Driver execution portal + Maps link
+    portals/DriverPortal.tsx       # Trip stepper, Arrived at Pickup, MapPreviewCard, Earnings (Coming Soon)
     portals/FleetPartnerPortal.tsx # Third-party fleet partner portal
 supabase/
   migrations/
     0001_initial_schema.sql        # 12 core tables (non-destructive)
     0002_operations_extensions.sql # Pricing, notifications, invitations, strict RLS
+    0003_arrived_status_and_rpc.sql # arrived_at_pickup check, indexes, transactional dispatch RPC
   seed.sql                         # Idempotent initial org & USD rate cards
 ```
 
@@ -83,7 +90,8 @@ npm run dev
 1. Run SQL files in Supabase SQL Editor in order:
    1. `supabase/migrations/0001_initial_schema.sql`
    2. `supabase/migrations/0002_operations_extensions.sql`
-   3. `supabase/seed.sql`
+   3. `supabase/migrations/0003_arrived_status_and_rpc.sql`
+   4. `supabase/seed.sql`
 2. Set environment variables in Vercel (never prefix `SUPABASE_SERVICE_ROLE_KEY` with `VITE_` or `NEXT_PUBLIC_`):
    - `VITE_SUPABASE_URL`
    - `VITE_SUPABASE_ANON_KEY`

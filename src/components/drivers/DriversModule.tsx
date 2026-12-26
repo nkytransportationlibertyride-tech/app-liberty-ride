@@ -135,13 +135,13 @@ export function DriversModule({
         }
       />
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
         {['all', 'active', 'on_trip', 'pending', 'offline', 'suspended'].map((s) => (
           <button
             key={s}
             type="button"
             onClick={() => setStatusFilter(s)}
-            className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-colors capitalize cursor-pointer ${
+            className={`min-h-[38px] px-3.5 text-xs font-medium rounded-full border transition-colors capitalize whitespace-nowrap shrink-0 cursor-pointer ${
               statusFilter === s
                 ? 'bg-[#0B172A] text-white border-[#0B172A]'
                 : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
@@ -152,7 +152,81 @@ export function DriversModule({
         ))}
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
+      {/* Mobile stacked driver cards */}
+      <div className="md:hidden space-y-3">
+        {visibleDrivers.map((d) => (
+          <article key={d.id} className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-[#0B172A]">{d.fullName}</p>
+                <p className="text-xs text-slate-500 font-mono">
+                  {d.driverCode} · {d.phone}
+                </p>
+              </div>
+              <DriverStatusBadge status={d.status} />
+            </div>
+            <div className="text-xs text-slate-600 space-y-1">
+              <p className="truncate">{getOrgName(organizations, d.organizationId)}</p>
+              <p className="text-slate-500">{d.serviceArea}</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-100 text-[11px]">
+              <span className="text-slate-500">License:</span>
+              <VerificationBadge status={d.licenseVerification} />
+              <span className="text-slate-500 ml-1">BG:</span>
+              <VerificationBadge status={d.backgroundCheck} />
+              <span className="ml-auto font-mono tabular-nums text-slate-600">
+                {d.completedTripsCount} trips
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {canApprove && d.status === 'pending' && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    onSaveDriver({
+                      ...d,
+                      status: 'active',
+                      isAvailable: true,
+                      licenseVerification: 'verified',
+                      backgroundCheck: 'verified',
+                      updatedAt: new Date().toISOString(),
+                    })
+                  }
+                  className={`${buttonPrimaryClass} flex-1 text-xs bg-emerald-700 hover:bg-emerald-800`}
+                >
+                  Approve
+                </button>
+              )}
+              {canApprove && d.status === 'active' && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    onSaveDriver({
+                      ...d,
+                      status: 'suspended',
+                      isAvailable: false,
+                      updatedAt: new Date().toISOString(),
+                    })
+                  }
+                  className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-md border border-red-200 bg-white px-3 text-xs font-medium text-red-700 hover:bg-red-50 cursor-pointer"
+                >
+                  Suspend
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => openEdit(d)}
+                className={`${buttonSecondaryClass} flex-1 text-xs`}
+              >
+                Edit
+              </button>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      {/* Desktop driver table */}
+      <div className="hidden md:block bg-white border border-slate-200 rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
